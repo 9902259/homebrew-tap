@@ -4,13 +4,16 @@ This tap packages Kraken CLI, Kraken Desktop, and the OpenMono font families for
 
 ## Add the tap
 
-This is a private repository. Use a GitHub account with access. If Git is already authenticated to GitHub, run only the last command.
+This is a private repository. Use a GitHub account with access. If Git is already authenticated to GitHub, skip the two `gh auth` commands.
 
 ```sh
 gh auth login --hostname github.com --git-protocol https
 gh auth setup-git --hostname github.com
 brew tap 9902259/tap
+brew trust --tap 9902259/tap
 ```
+
+Trusting the tap allows Homebrew to load its current and future package definitions.
 
 ## Install Kraken
 
