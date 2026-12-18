@@ -1,8 +1,8 @@
 class Kraken < Formula
   desc "Trade and manage a Kraken account from the terminal"
   homepage "https://github.com/krakenfx/kraken-cli"
-  url "https://github.com/krakenfx/kraken-cli/archive/refs/tags/v0.5.1.tar.gz"
-  sha256 "dbf0f27b7a264297c67e260c5a0da0fc54bd8aaf3e37a6f4ad064d8416b26b36"
+  url "https://github.com/krakenfx/kraken-cli/archive/refs/tags/v0.6.0.tar.gz"
+  sha256 "fd8353586920ae867c1cdaa2485a1cc04392f497856227f8a69dfcc3b449698e"
   license "MIT"
 
   depends_on "cmake" => :build
