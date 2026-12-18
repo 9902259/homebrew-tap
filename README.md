@@ -1,6 +1,6 @@
 # Homebrew tap
 
-This tap packages Kraken CLI, Kraken Desktop, and the OpenMono font families for Homebrew.
+This tap packages Kraken CLI, Kraken Desktop, Freefall, and the OpenMono font families for Homebrew.
 
 ## Add the tap
 
@@ -23,6 +23,14 @@ brew install --cask 9902259/tap/kraken-desktop
 ```
 
 The formula provides the `kraken`, `kraken-mcp`, and `kraken-shell` commands. The cask installs the macOS desktop app.
+
+## Install Freefall
+
+Freefall requires an Apple silicon Mac running macOS Sonoma or later.
+
+```sh
+brew install --cask 9902259/tap/freefall
+```
 
 ## Install OpenMono
 

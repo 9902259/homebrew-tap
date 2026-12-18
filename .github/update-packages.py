@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 CLI_RELEASE = "https://github.com/krakenfx/kraken-cli/archive/refs/tags/"
 DESKTOP_RELEASE = "https://desktop-downloads.kraken.com/latest"
+FREEFALL_REPO = "walidboulanouar/freefall"
 OPENMONO_REPO = "anomalyco/openmono"
 FONTS = {
     "font-openmono": "OpenMono",
@@ -108,6 +109,30 @@ def update_desktop(downloads, updates):
     updates[path] = replace_field(recipe, "version", version)
 
 
+def update_freefall(downloads, updates):
+    path = Path("Casks/freefall.rb")
+    recipe = path.read_text()
+    release = latest_release(FREEFALL_REPO)
+    version = release["tag_name"].removeprefix("v")
+    if not newer(version, cask_version(recipe), 3):
+        return
+
+    name = "Freefall-macOS.dmg"
+    release_url = f"https://github.com/{FREEFALL_REPO}/releases/download"
+    url = f"{release_url}/v{version}/{name}"
+    url_stanza = f'{release_url}/v#{{version}}/{name}'
+    asset = next((asset for asset in release["assets"] if asset["name"] == name), None)
+    if asset is None or asset["browser_download_url"] != url or f'  url "{url_stanza}"' not in recipe:
+        raise ValueError("Freefall disk image or cask URL changed")
+
+    archive = downloads / name
+    fetch(url, archive)
+    checksum = sha256(archive)
+    if asset.get("digest") != f"sha256:{checksum}":
+        raise ValueError(f"{name} does not match the GitHub release digest")
+    updates[path] = replace_field(replace_field(recipe, "version", version), "sha256", checksum)
+
+
 def update_fonts(downloads, updates):
     release = latest_release(OPENMONO_REPO)
     version = release["tag_name"].removeprefix("v")
@@ -145,6 +170,7 @@ def main():
         downloads = Path(directory)
         update_cli(downloads, updates)
         update_desktop(downloads, updates)
+        update_freefall(downloads, updates)
         update_fonts(downloads, updates)
 
     for path, recipe in updates.items():
