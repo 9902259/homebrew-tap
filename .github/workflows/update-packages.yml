@@ -1,0 +1,72 @@
+name: Update Homebrew packages
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-homebrew-packages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Check upstream releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/update-packages.py
+      - name: Validate changed packages
+        run: |
+          git diff --check
+          if git diff --quiet -- Formula Casks; then
+            exit 0
+          fi
+
+          tap=local/tap-ci
+          brew tap-new --no-git "$tap"
+          tap_path="$(brew --repository "$tap")"
+          mkdir -p "$tap_path/Formula" "$tap_path/Casks"
+          cp Formula/*.rb "$tap_path/Formula/"
+          cp Casks/*.rb "$tap_path/Casks/"
+
+          # Load the formula and casks before publishing the changes.
+          for recipe in Casks/*.rb; do
+            token="$(basename "$recipe" .rb)"
+            brew trust --cask "$tap/$token"
+            brew info --cask "$tap/$token"
+          done
+          brew trust --formula "$tap/kraken"
+          brew info --formula "$tap/kraken"
+
+          if ! git diff --quiet -- Formula/kraken.rb; then
+            brew install --build-from-source "$tap/kraken"
+            brew test "$tap/kraken"
+          fi
+      - name: Commit and push updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- Formula Casks; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/font-openmono*.rb
+          git commit -m 'Update Homebrew packages'
+          gh auth setup-git
+          git push origin "HEAD:$GITHUB_REF"
