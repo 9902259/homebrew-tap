@@ -6,6 +6,7 @@ From this directory, register the tap and install the families you want.
 
 ```sh
 brew tap local/openmono "$PWD"
+brew trust --cask local/openmono/font-openmono local/openmono/font-openmono-kinky local/openmono/font-openmono-nerd
 brew install --cask local/openmono/font-openmono
 brew install --cask local/openmono/font-openmono-kinky
 brew install --cask local/openmono/font-openmono-nerd
