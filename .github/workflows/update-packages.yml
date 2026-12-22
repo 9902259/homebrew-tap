@@ -28,6 +28,8 @@ jobs:
           python-version: '3.15'
       - name: Test Kiro update logic
         run: python3 .github/test-kiro-updates.py
+      - name: Test Audeze update logic
+        run: python3 .github/test-audeze-updates.py
       - name: Check upstream releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,6 +62,13 @@ jobs:
             brew info --formula "$tap/$token"
           done
 
+          if ! git diff --quiet -- Casks/audeze.rb; then
+            brew install --cask "$tap/audeze"
+            test -d /Applications/Audeze.app
+            pkgutil --pkg-info com.audeze.audeze
+            brew uninstall --cask "$tap/audeze"
+            test ! -d /Applications/Audeze.app
+          fi
           if ! git diff --quiet -- Formula/kraken.rb; then
             brew install --build-from-source "$tap/kraken"
             brew test "$tap/kraken"
@@ -77,7 +86,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/freefall.rb Casks/font-openmono*.rb Casks/kiro.rb Casks/kiro-cli.rb Casks/kirocrew.rb Formula/kirocrew-gateway.rb
+          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/freefall.rb Casks/font-openmono*.rb Casks/kiro.rb Casks/kiro-cli.rb Casks/kirocrew.rb Formula/kirocrew-gateway.rb Casks/audeze.rb
           git commit -m 'Update Homebrew packages'
           gh auth setup-git
           git push origin "HEAD:$GITHUB_REF"
