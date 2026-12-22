@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15'
+      - name: Test Kiro update logic
+        run: python3 .github/test-kiro-updates.py
       - name: Check upstream releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,6 +45,8 @@ jobs:
           mkdir -p "$tap_path/Formula" "$tap_path/Casks"
           cp Formula/*.rb "$tap_path/Formula/"
           cp Casks/*.rb "$tap_path/Casks/"
+          # Resolve the copied Crew dependency from the temporary CI tap.
+          sed -i '' "s|9902259/tap/kirocrew-gateway|$tap/kirocrew-gateway|" "$tap_path/Casks/kirocrew.rb"
 
           # Load the formula and casks before publishing the changes.
           for recipe in Casks/*.rb; do
@@ -50,12 +54,19 @@ jobs:
             brew trust --cask "$tap/$token"
             brew info --cask "$tap/$token"
           done
-          brew trust --formula "$tap/kraken"
-          brew info --formula "$tap/kraken"
+          for recipe in Formula/*.rb; do
+            token="$(basename "$recipe" .rb)"
+            brew trust --formula "$tap/$token"
+            brew info --formula "$tap/$token"
+          done
 
           if ! git diff --quiet -- Formula/kraken.rb; then
             brew install --build-from-source "$tap/kraken"
             brew test "$tap/kraken"
+          fi
+          if ! git diff --quiet -- Formula/kirocrew-gateway.rb; then
+            brew install --build-from-source "$tap/kirocrew-gateway"
+            brew test "$tap/kirocrew-gateway"
           fi
       - name: Commit and push updates
         env:
@@ -66,7 +77,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/freefall.rb Casks/font-openmono*.rb
+          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/freefall.rb Casks/font-openmono*.rb Casks/kiro.rb Casks/kiro-cli.rb Casks/kirocrew.rb Formula/kirocrew-gateway.rb
           git commit -m 'Update Homebrew packages'
           gh auth setup-git
           git push origin "HEAD:$GITHUB_REF"
