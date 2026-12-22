@@ -3,6 +3,7 @@ class KirocrewGateway < Formula
   homepage "https://kiro.dev/docs/crew/"
   version "0.16.1"
   license "Apache-2.0"
+  revision 1
 
   on_arm do
     url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/kirocrew-#{version}-py3-none-macosx_11_0_arm64.whl",
@@ -19,6 +20,10 @@ class KirocrewGateway < Formula
   depends_on "bun"
   depends_on "python@3.15"
   depends_on :macos
+
+  # Wheels ship relocatable Mach-O libraries with @rpath install names.
+  # Rewriting those IDs to absolute Cellar paths can exceed their header padding.
+  preserve_rpath
 
   def install
     python = Formula["python@3.15"].opt_bin/"python3.15"
