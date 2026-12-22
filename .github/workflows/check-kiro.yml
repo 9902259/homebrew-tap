@@ -1,0 +1,43 @@
+name: Check Kiro packages
+
+on:
+  pull_request:
+    paths:
+      - 'Casks/kiro*.rb'
+      - 'Formula/kirocrew-gateway.rb'
+      - '.github/update-packages.py'
+      - '.github/test-kiro-updates.py'
+      - '.github/workflows/check-kiro.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15'
+      - name: Check update logic
+        run: python3 .github/test-kiro-updates.py
+      - name: Load recipes and test gateway
+        run: |
+          tap=local/tap-ci
+          brew tap-new --no-git "$tap"
+          path="$(brew --repository "$tap")"
+          mkdir -p "$path/Casks" "$path/Formula"
+          cp Casks/kiro*.rb "$path/Casks/"
+          cp Formula/kirocrew-gateway.rb "$path/Formula/"
+          sed -i '' "s|9902259/tap/kirocrew-gateway|$tap/kirocrew-gateway|" "$path/Casks/kirocrew.rb"
+          for token in kiro kiro-cli kirocrew; do
+            brew trust --cask "$tap/$token"
+            brew info --cask "$tap/$token"
+          done
+          brew trust --formula "$tap/kirocrew-gateway"
+          brew install --build-from-source "$tap/kirocrew-gateway"
+          brew test "$tap/kirocrew-gateway"
