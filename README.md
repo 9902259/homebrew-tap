@@ -1,6 +1,6 @@
 # Homebrew tap
 
-This tap packages Kraken CLI, Kraken Desktop, Freefall, Kiro, and the OpenMono font families for Homebrew.
+This tap packages Kraken CLI, Kraken Desktop, Freefall, Kiro, Audeze, and the OpenMono font families for Homebrew.
 
 ## Add the tap
 
@@ -76,6 +76,20 @@ has 1.5.0. Python follows Homebrew's current 3.15 series.
 
 Cask definitions are adapted from [Homebrew/homebrew-cask](https://github.com/Homebrew/homebrew-cask/tree/main/Casks/k).
 See [the preserved BSD license](LICENSE-homebrew-casks).
+
+## Install Audeze
+
+```sh
+brew install --cask 9902259/tap/audeze
+```
+
+The [current Audeze App](https://www.audeze.com/pages/audezeapp) supports Maxwell,
+Maxwell 2 and Maxwell 2 ANC. Its vendor installer is universal (Intel and Apple
+silicon), requires macOS Monterey or later, and also installs the Maxwell head-tracking
+integration for Dolby Atmos Renderer. The tap uses the version in the
+[official release notes](https://www.audeze.com/pages/app-update-notes) and
+download filename because the internal bundle version is not updated.
+The legacy Audeze HQ app is not included.
 
 ## Package updates
 

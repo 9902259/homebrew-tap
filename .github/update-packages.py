@@ -289,6 +289,56 @@ def update_kiro_crew(downloads, updates):
         updates[paths[index]] = replace_field(recipe, "version", version)
 
 
+def audeze_release_url(version):
+    version_parts(version, 3)
+    return f"https://d33uvmgxncb29w.cloudfront.net/Audeze_App/Mac/Audeze_{version}.pkg"
+
+
+def audeze_latest_version():
+    # Follow the official download redirect, not the bundle version
+    # (the 1.5.79 installer still labels its bundle as 1.0).
+    url = subprocess.check_output(
+        ["curl", "--fail", "--silent", "--show-error", "--head", "--location",
+         "--proto", "=https", "--proto-redir", "=https", "--retry", "3",
+         "--max-time", "60", "--output", "/dev/null", "--write-out", "%{url_effective}",
+         "https://www.audeze.com/audeze-app-mac"],
+        text=True,
+    ).strip()
+    match = re.fullmatch(r"https://d33uvmgxncb29w\.cloudfront\.net/Audeze_App/Mac/Audeze_(\d+\.\d+\.\d+)\.pkg", url)
+    if not match:
+        raise ValueError("Unexpected Audeze macOS installer URL")
+    return match[1]
+
+
+def verify_audeze_installer(archive):
+    # Audeze does not publish an independent digest on its release page.
+    # Require macOS to validate the package's signature and expected signer
+    # before recording the digest of a new download.
+    result = subprocess.check_output(
+        ["pkgutil", "--check-signature", str(archive)], text=True
+    )
+    if not re.search(r"(?mi)^\s*Status: signed by (?:a developer certificate issued by Apple for distribution|a certificate trusted by macOS)\s*$", result):
+        raise ValueError("Audeze installer signature is not trusted")
+    if not re.search(r"(?m)^\s*1\.\s+Developer ID Installer: Audeze LLC \(M24FNXYA3D\)\s*$", result):
+        raise ValueError("Unexpected Audeze package signer")
+
+
+def update_audeze(downloads, updates):
+    path = Path("Casks/audeze.rb")
+    recipe = path.read_text()
+    version = audeze_latest_version()
+    if not newer(version, cask_version(recipe), 3):
+        return
+    url = audeze_release_url(version)
+    expected = '  url "https://d33uvmgxncb29w.cloudfront.net/Audeze_App/Mac/Audeze_#{version}.pkg",'
+    if expected not in recipe:
+        raise ValueError("Audeze cask URL changed")
+    archive = downloads / f"Audeze_{version}.pkg"
+    fetch(url, archive)
+    verify_audeze_installer(archive)
+    updates[path] = replace_field(replace_field(recipe, "version", version), "sha256", sha256(archive))
+
+
 def main():
     updates = {}
     with TemporaryDirectory(prefix="homebrew-package-update-") as directory:
@@ -300,6 +350,7 @@ def main():
         update_kiro_ide(downloads, updates)
         update_kiro_cli(downloads, updates)
         update_kiro_crew(downloads, updates)
+        update_audeze(downloads, updates)
 
     for path, recipe in updates.items():
         path.write_text(recipe)
