@@ -1,19 +1,19 @@
 class KirocrewGateway < Formula
   desc "Kiro Crew gateway using Homebrew Python"
   homepage "https://kiro.dev/docs/crew/"
-  version "0.17.0"
+  version "0.17.1"
   license "Apache-2.0"
   revision 1
 
   on_arm do
     url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/kirocrew-#{version}-py3-none-macosx_11_0_arm64.whl",
         using: :nounzip
-    sha256 "b0331fbcfc8fc3d36e6d500f70c1020b6ea785bf717fdc774ef377ab2076121e"
+    sha256 "463362e07e36906ac3d70758f87b55c5ad2a7c91847b40ee86986fef2d903e6c"
   end
   on_intel do
     url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/kirocrew-#{version}-py3-none-macosx_11_0_x86_64.whl",
         using: :nounzip
-    sha256 "b6c978c5b8a9925ebbb4c362ff90ec38ed594251e3feb3af3937cb981907f4d5"
+    sha256 "3dbe25a73641659b4e4dead4c47fe396db6f8d40162de1cabb29c6a0b1438eec"
   end
 
   depends_on "uv" => :build
