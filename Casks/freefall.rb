@@ -3,8 +3,8 @@
 # attaches the filled freefall.rb to the release. The zero placeholder below
 # never matches a real download, so an unfilled cask fails closed.
 cask "freefall" do
-  version "0.3.1"
-  sha256 "2a06e585ae008d4760aad13baaf2b00f8c6871f3638c760d948e097cd144095c"
+  version "0.4.0"
+  sha256 "6e0674909f2c698e92bc8d3563ace351c9b1e1f875da97dfa17dee6c0ec05586"
 
   url "https://github.com/walidboulanouar/freefall/releases/download/v#{version}/Freefall-macOS.dmg"
   name "Freefall"

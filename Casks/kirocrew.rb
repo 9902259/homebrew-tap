@@ -1,6 +1,6 @@
 cask "kirocrew" do
-  version "0.17.0"
-  sha256 "10da7f40d892a75d1ba82d0fa07084acdda46f9938adc0be9e562a383610d092"
+  version "0.17.1"
+  sha256 "6c7821bd07fc3befef8f9070e72ab3d8a658eea9f31b9379aaaa08eb317a0f45"
 
   url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/KiroCrew-#{version}-universal.dmg"
   name "Kiro Crew"
