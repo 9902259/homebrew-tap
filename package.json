@@ -1,0 +1,10 @@
+{
+  "name": "ccodium",
+  "version": "0.1.0",
+  "description": "Interactive terminal coding assistant with user-approved file access",
+  "type": "module",
+  "bin": { "ccodium": "ccodium/cli.ts" },
+  "files": ["ccodium/cli.ts", "ccodium/README.md", "ccodium/LICENSE"],
+  "license": "MIT",
+  "repository": "github:9902259/homebrew-tap"
+}
