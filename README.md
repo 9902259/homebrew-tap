@@ -1,6 +1,6 @@
 # Homebrew tap
 
-This tap packages Kraken CLI, Kraken Desktop, Freefall, Kiro, Audeze, and the OpenMono font families for Homebrew.
+This tap packages CCodium, Kraken CLI, Kraken Desktop, Freefall, Kiro, Audeze, and the OpenMono font families for Homebrew.
 
 ## Add the tap
 
@@ -14,6 +14,20 @@ brew trust --tap 9902259/tap
 ```
 
 Trusting the tap allows Homebrew to load its current and future package definitions.
+
+## Install CCodium
+
+CCodium is an independent Bun coding assistant with Anthropic Messages, OpenAI Responses and Chat Completions support. Install the current source with Bun or the pinned release with Homebrew.
+
+```sh
+bun install -g github:9902259/homebrew-tap#main
+```
+
+```sh
+brew install --formula 9902259/tap/ccodium
+```
+
+See [CCodium setup and file approvals](ccodium/README.md).
 
 ## Install Kraken
 
