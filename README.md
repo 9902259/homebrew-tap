@@ -1,6 +1,6 @@
 # Homebrew tap
 
-This tap packages CCodium, Kraken CLI, Kraken Desktop, Freefall, Kiro, Audeze, and the OpenMono font families for Homebrew.
+This tap packages CCodium, Kraken CLI, Kraken Desktop, Freefall, Kiro, Audeze, rabbit OS3, and the OpenMono font families for Homebrew.
 
 ## Add the tap
 
@@ -104,6 +104,14 @@ integration for Dolby Atmos Renderer. The tap uses the version in the
 [official release notes](https://www.audeze.com/pages/app-update-notes) and
 download filename because the internal bundle version is not updated.
 The legacy Audeze HQ app is not included.
+
+## Install rabbit OS3
+
+The [universal desktop app](https://www.rabbit.tech/os3) supports Intel and Apple silicon Macs running macOS Big Sur or later.
+
+```sh
+brew install --cask 9902259/tap/rabbit-os3
+```
 
 ## Package updates
 
