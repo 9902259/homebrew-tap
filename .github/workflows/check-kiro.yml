@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'Casks/kiro*.rb'
+      - 'Casks/freefall.rb'
+      - '.github/workflows/update-packages.yml'
       - 'Formula/kirocrew-gateway.rb'
       - '.github/update-packages.py'
       - '.github/test-kiro-updates.py'
@@ -31,13 +33,15 @@ jobs:
           brew tap-new --no-git "$tap"
           path="$(brew --repository "$tap")"
           mkdir -p "$path/Casks" "$path/Formula"
-          cp Casks/kiro*.rb "$path/Casks/"
+          cp Casks/kiro*.rb Casks/freefall.rb "$path/Casks/"
           cp Formula/kirocrew-gateway.rb "$path/Formula/"
           sed -i '' "s|9902259/tap/kirocrew-gateway|$tap/kirocrew-gateway|" "$path/Casks/kirocrew.rb"
-          for token in kiro kiro-cli kirocrew; do
+          for token in kiro kiro-cli kirocrew freefall; do
             brew trust --cask "$tap/$token"
             brew info --cask "$tap/$token"
           done
+          brew fetch --cask "$tap/kirocrew"
+          brew fetch --cask "$tap/freefall"
           brew trust --formula "$tap/kirocrew-gateway"
           brew install --build-from-source "$tap/kirocrew-gateway"
           brew test "$tap/kirocrew-gateway"
