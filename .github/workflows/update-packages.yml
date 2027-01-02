@@ -97,7 +97,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/freefall.rb Casks/font-openmono*.rb Casks/kiro.rb Casks/kiro-cli.rb Casks/kirocrew.rb Formula/kirocrew-gateway.rb Casks/audeze.rb
+          git add -- Formula/kraken.rb Casks/kraken-desktop.rb Casks/freefall.rb Casks/font-openmono*.rb Casks/kiro.rb Casks/kiro-cli.rb Casks/kirocrew.rb Formula/kirocrew-gateway.rb Casks/audeze.rb Casks/rabbit-os3.rb
           git commit -m 'Update Homebrew packages'
           gh auth setup-git
           git push origin "HEAD:$GITHUB_REF"

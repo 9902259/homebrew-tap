@@ -1,0 +1,25 @@
+name: Check CCodium
+on:
+  pull_request:
+    paths:
+      - 'Formula/ccodium.rb'
+      - 'ccodium/**'
+      - 'package.json'
+      - '.github/workflows/check-ccodium.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          brew tap-new --no-git local/ccodium-ci
+          cp Formula/ccodium.rb "$(brew --repository local/ccodium-ci)/Formula/"
+          brew trust --formula local/ccodium-ci/ccodium
+          brew install --build-from-source local/ccodium-ci/ccodium
+          brew test local/ccodium-ci/ccodium
+          bun ccodium/cli.ts --help

@@ -339,6 +339,30 @@ def update_audeze(downloads, updates):
     updates[path] = replace_field(replace_field(recipe, "version", version), "sha256", sha256(archive))
 
 
+def update_rabbit_os3(downloads, updates):
+    path = Path("Casks/rabbit-os3.rb")
+    recipe = path.read_text()
+    page = downloads / "rabbit-os3.html"
+    fetch("https://www.rabbit.tech/os3", page)
+    match = re.search(
+        r'https://os3-app\.rabbit\.tech/mac/rabbit-OS3-(\d+\.\d+\.\d+)-mac-universal\.dmg"',
+        page.read_text(),
+    )
+    if not match:
+        raise ValueError("Missing rabbit OS3 universal macOS download")
+    version = match[1]
+    if not newer(version, cask_version(recipe), 3):
+        return
+    url = match[0].rstrip('"')
+    template = url.replace(version, "#{version}")
+    if f'  url "{template}"' not in recipe:
+        raise ValueError("rabbit OS3 cask URL changed")
+    archive = downloads / "rabbit-os3.dmg"
+    fetch(url, archive)
+    subprocess.run(["hdiutil", "verify", archive], check=True)
+    updates[path] = replace_field(replace_field(recipe, "version", version), "sha256", sha256(archive))
+
+
 def main():
     updates = {}
     with TemporaryDirectory(prefix="homebrew-package-update-") as directory:
@@ -351,6 +375,7 @@ def main():
         update_kiro_cli(downloads, updates)
         update_kiro_crew(downloads, updates)
         update_audeze(downloads, updates)
+        update_rabbit_os3(downloads, updates)
 
     for path, recipe in updates.items():
         path.write_text(recipe)
